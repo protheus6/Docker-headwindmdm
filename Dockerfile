@@ -29,6 +29,7 @@ ENV SHARED_SECRET=changeme-C3z9vi54
 ENV HMDM_VARIANT=os
 ENV DOWNLOAD_CREDENTIALS=
 ENV HMDM_URL=https://h-mdm.com/files/hmdm-7.04.5-$HMDM_VARIANT.war
+ENV HMDM_INSTALL_URL=https://h-mdm.com/files/hmdm-7.04-install-ubuntu.zip
 ENV CLIENT_VERSION=6.40
 
 ENV SQL_HOST=localhost

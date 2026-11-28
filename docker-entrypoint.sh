@@ -20,15 +20,26 @@ if [ ! -z "$LOCAL_IP" ]; then
     fi
 fi
 
-HMDM_WAR="$(basename -- $HMDM_URL)"
-
-if [ ! -f "$CACHE_DIR/$HMDM_WAR" ]; then
-    wget $DOWNLOAD_CREDENTIALS $HMDM_URL -O $CACHE_DIR/$HMDM_WAR
+HMDM_ZIP="$(basename -- $HMDM_INSTALL_URL)"
+if [ ! -f "$CACHE_DIR/$HMDM_ZIP" ]; then
+    wget $DOWNLOAD_CREDENTIALS "$HMDM_INSTALL_URL" -O "$CACHE_DIR/$HMDM_ZIP" \
+        || { rm -f "$CACHE_DIR/$HMDM_ZIP"; echo "Download failed"; exit 1; }
 fi
+
+rm -rf /tmp/hmdm && mkdir -p /tmp/hmdm
+unzip -q "$CACHE_DIR/$HMDM_ZIP" -d /tmp/hmdm
+
+# Bibliothèques partagées (Guice, etc.) : à recopier à chaque démarrage,
+# car /usr/local/tomcat/lib n'est pas un volume
+find /tmp/hmdm -path '*/lib/*.jar' -exec cp {} $TOMCAT_DIR/lib/ \;
 
 if [ ! -f "$TOMCAT_DIR/webapps/ROOT.war" ] || [ "$FORCE_RECONFIGURE" = "true" ]; then
-    cp $CACHE_DIR/$HMDM_WAR $TOMCAT_DIR/webapps/ROOT.war
+    rm -rf $TOMCAT_DIR/webapps/ROOT
+    cp "$(find /tmp/hmdm -name 'hmdm*.war' | head -1)" $TOMCAT_DIR/webapps/ROOT.war
 fi
+
+
+
 
 $HMDM_DIR/update-web-app-docker.sh
 
